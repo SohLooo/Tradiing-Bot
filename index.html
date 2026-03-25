@@ -200,7 +200,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
       <div class="card-header">Open Positions</div>
       <div class="card-body" style="padding:6px 0">
         <table class="tbl">
-          <thead><tr><th>Symbol</th><th>Side</th><th>Entry</th><th>Current</th><th>Unreal P&L</th><th>Strategy</th></tr></thead>
+          <thead><tr><th>Symbol</th><th>Side</th><th>Entry</th><th>Current</th><th>Stop</th><th>Unreal P&L</th><th>Profit Lock</th><th>Strategy</th></tr></thead>
           <tbody id="positions-tbody"></tbody>
         </table>
       </div>
@@ -219,11 +219,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
       <div class="card-header">Configuration</div>
       <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
         <div>
-          <div class="field" style="margin-bottom:8px"><label>Capital (USDT)</label><input type="number" id="bt-capital" value="10000"></div>
+          <div class="field" style="margin-bottom:8px"><label>Capital (USDT)</label><input type="number" id="bt-capital" value="200"></div>
           <div class="form-grid">
-            <div class="field"><label>Risk / Trade %</label><input type="number" id="bt-risk" value="1.5" step="0.5" min="0.5" max="5"></div>
-            <div class="field"><label>Max Leverage</label><input type="number" id="bt-lev" value="5" min="1" max="20"></div>
-            <div class="field"><label>Max Drawdown %</label><input type="number" id="bt-dd" value="15" min="5" max="40"></div>
+            <div class="field"><label>Risk / Trade %</label><input type="number" id="bt-risk" value="1" step="0.25" min="0.25" max="3"></div>
+            <div class="field"><label>Max Leverage</label><input type="number" id="bt-lev" value="2" min="1" max="5"></div>
+            <div class="field"><label>Max Drawdown %</label><input type="number" id="bt-dd" value="10" min="3" max="20"></div>
           </div>
           <div class="form-grid" style="margin-top:10px">
             <div class="field"><label>Timeframe</label>
@@ -248,16 +248,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
         </div>
         <div>
           <div style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Symbols</div>
-          <div class="coin-grid" id="bt-coins">
-            <span class="coin-chip on" onclick="toggleChip(this)">BTCUSDT</span>
-            <span class="coin-chip on" onclick="toggleChip(this)">ETHUSDT</span>
-            <span class="coin-chip on" onclick="toggleChip(this)">SOLUSDT</span>
-            <span class="coin-chip" onclick="toggleChip(this)">XRPUSDT</span>
-            <span class="coin-chip" onclick="toggleChip(this)">BNBUSDT</span>
-            <span class="coin-chip" onclick="toggleChip(this)">DOGEUSDT</span>
-            <span class="coin-chip" onclick="toggleChip(this)">AVAXUSDT</span>
-            <span class="coin-chip" onclick="toggleChip(this)">LINKUSDT</span>
-          </div>
+          <div class="coin-grid" id="bt-coins"></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
           <button class="btn btn-blue" onclick="runBacktest()" id="bt-run-btn">▶ Run Backtest</button>
@@ -380,19 +371,24 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
       <div class="card-header">Trading Parameters</div>
       <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
         <div class="form-grid">
-          <div class="field"><label>Initial Capital</label><input type="number" id="cfg-capital" value="10000"></div>
-          <div class="field"><label>Risk / Trade %</label><input type="number" id="cfg-risk" value="1.5" step="0.5"></div>
-          <div class="field"><label>Max Leverage</label><input type="number" id="cfg-lev" value="5" min="1" max="20"></div>
+          <div class="field"><label>Initial Capital</label><input type="number" id="cfg-capital" value="200"></div>
+          <div class="field"><label>Risk / Trade %</label><input type="number" id="cfg-risk" value="1" step="0.25"></div>
+          <div class="field"><label>Max Leverage</label><input type="number" id="cfg-lev" value="2" min="1" max="5"></div>
         </div>
         <div class="form-grid">
-          <div class="field"><label>Max Drawdown %</label><input type="number" id="cfg-maxdd" value="15"></div>
-          <div class="field"><label>Max Open Positions</label><input type="number" id="cfg-maxpos" value="4" min="1" max="10"></div>
-          <div class="field"><label>Min Confidence %</label><input type="number" id="cfg-minconf" value="55" min="40" max="95"></div>
+          <div class="field"><label>Max Drawdown %</label><input type="number" id="cfg-maxdd" value="10"></div>
+          <div class="field"><label>Max Open Positions</label><input type="number" id="cfg-maxpos" value="1" min="1" max="3"></div>
+          <div class="field"><label>Min Confidence %</label><input type="number" id="cfg-minconf" value="72" min="55" max="95"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Profit Lock Levels USDT</label><input type="text" id="cfg-locklevels" value="2,5,10,15"></div>
+          <div class="field"><label>Locked Profit Rule</label><input type="text" value="Locks the reached USDT level" disabled></div>
+          <div class="field"><label>Trailing Gap %</label><input type="number" id="cfg-trailinggap" value="0.15" step="0.05" min="0.05"></div>
         </div>
         <div class="field"><label>Trading Mode</label>
           <select id="cfg-mode">
             <option value="paper">Paper Trading (recommended)</option>
-            <option value="live">Live Trading ⚠ Real Money</option>
+            <option value="live">Testnet Live Orders</option>
           </select>
         </div>
       </div>
@@ -429,6 +425,15 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
 // ─── State ──────────────────────────────────────────────────────────────────
 let ws, btCharts = {}, allTrades = [], filteredTrades = [];
 const WS_URL = `ws://${location.host}`;
+const DEFAULT_MARKET_SYMBOLS = ['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT','AVAXUSDT','LINKUSDT','ADAUSDT','LTCUSDT','MATICUSDT','TONUSDT','DOTUSDT','TRXUSDT','ATOMUSDT'];
+const DEFAULT_SELECTED_SYMBOLS = ['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT'];
+const dashboardState = {
+  positions: {},
+  livePrices: {},
+  signals: [],
+  log: [],
+  stats: {}
+};
 
 // ─── WebSocket ───────────────────────────────────────────────────────────────
 function connectWS() {
@@ -475,78 +480,162 @@ function nav(id) {
 
 // ─── Dashboard ───────────────────────────────────────────────────────────────
 function applySnapshot(s) {
+  dashboardState.positions = Object.fromEntries((s.positions || []).map(p => [p.symbol, p]));
+  dashboardState.livePrices = { ...(s.livePrices || {}) };
+  dashboardState.log = (s.log || []).slice(0, 80);
+  dashboardState.signals = (s.signals || []).slice(0, 100);
+  dashboardState.stats = { ...(s.stats || {}) };
+
   updateStats(s.stats);
-  (s.positions || []).forEach(p => updatePosition(p));
-  (s.log || []).slice(0, 30).reverse().forEach(l => addLog(l));
-  Object.entries(s.livePrices || {}).forEach(([sym, price]) => updatePrice(sym, price));
+  renderPositions();
+  renderLogs();
+  renderSignals();
+  renderPrices();
   document.getElementById('start-btn').style.display = s.running ? 'none' : '';
+  document.getElementById('start-btn').disabled = false;
   document.getElementById('stop-btn').style.display  = s.running ? '' : 'none';
   document.getElementById('trader-status-pill').style.display = s.running ? '' : 'none';
+  document.getElementById('trader-status-txt').textContent = s.halted
+    ? `halted: ${s.haltReason || 'risk stop'}`
+    : (s.config?.mode === 'live' ? 'testnet live trading' : 'paper trading');
+  document.getElementById('trader-dot').className = `dot ${s.halted ? 'warn' : 'live'}`;
   if (s.trades) { allTrades = s.trades; filteredTrades = [...allTrades]; renderTrades(); }
-  if (s.signals) s.signals.reverse().forEach(sg => addSignal(sg));
+  if (s.config?.symbols?.length) syncSelectedSymbols(s.config.symbols);
+  appendEquity(getPortfolioEquity(s.stats));
 }
 
 function updateStats(stats) {
-  if (!stats || !stats.trades) return;
-  const cap = stats.capital;
-  const ini = parseFloat(document.getElementById('bt-capital')?.value) || 10000;
-  const ret = ((cap - ini) / ini * 100).toFixed(2);
-  setText('d-capital', '$' + cap.toLocaleString(undefined, {maximumFractionDigits:2}));
-  setText('d-pnl',   fmtPnl(stats.totalPnl), stats.totalPnl >= 0);
-  setText('d-return', (ret >= 0 ? '+' : '') + ret + '%', parseFloat(ret) >= 0);
-  setText('d-dd',    '-' + stats.drawdown.toFixed(2) + '%', false);
-  setText('d-wr',    stats.winRate + '%', stats.winRate > 50);
-  setText('d-pf',    stats.profitFactor, stats.profitFactor > 1);
-  setText('d-pos',   Object.keys(window._positions || {}).length);
-  setText('d-trades',stats.trades);
+  if (!stats) return;
+  dashboardState.stats = { ...dashboardState.stats, ...stats };
+  refreshDashboardMetrics();
+  appendEquity(getPortfolioEquity(stats));
 }
 
 function updatePosition(pos) {
-  if (!window._positions) window._positions = {};
-  window._positions[pos.symbol] = pos;
+  dashboardState.positions[pos.symbol] = pos;
   renderPositions();
+  refreshDashboardMetrics();
 }
 
 function renderPositions() {
   const tbody = document.getElementById('positions-tbody');
-  const positions = window._positions || {};
-  const rows = Object.values(positions);
+  const rows = Object.values(dashboardState.positions);
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">No open positions</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">No open positions</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(p => {
-    const cur = window._livePrices?.[p.symbol] || p.entryPrice;
+    const cur = dashboardState.livePrices[p.symbol] || p.entryPrice;
     const pnl = p.side === 'LONG' ? (cur - p.entryPrice) * p.qty : (p.entryPrice - cur) * p.qty;
+    const lockedProfit = p.side === 'LONG'
+      ? Math.max(0, (p.stopLoss - p.entryPrice) * p.qty)
+      : Math.max(0, (p.entryPrice - p.stopLoss) * p.qty);
+    const lockedPct = p.side === 'LONG'
+      ? Math.max(0, ((p.stopLoss - p.entryPrice) / p.entryPrice) * 100)
+      : Math.max(0, ((p.entryPrice - p.stopLoss) / p.entryPrice) * 100);
+    const lockText = p.profitLockArmed
+      ? `Locked ${fmtPnl(lockedProfit)} (${fmtPct(lockedPct)}) at ${Number(p.profitLockLevelUsd || 0).toFixed(2)} USDT`
+      : 'Waiting';
     return `<tr>
       <td class="mono">${p.symbol}</td>
       <td><span class="tag ${p.side==='LONG'?'tag-long':'tag-short'}">${p.side}</span></td>
       <td class="mono">${p.entryPrice}</td>
       <td class="mono">${cur.toFixed(4)}</td>
+      <td class="mono">${Number(p.stopLoss).toFixed(4)}</td>
       <td class="mono ${pnl>=0?'pos':'neg'}">${fmtPnl(pnl)}</td>
+      <td class="mono ${p.profitLockArmed ? 'pos' : 'neu'}">${lockText}</td>
       <td><span class="tag tag-${p.strategy.toLowerCase().includes('trend')?'trend':p.strategy.toLowerCase().includes('scalp')?'scalp':'ai'}">${p.strategy}</span></td>
     </tr>`;
   }).join('');
 }
 
 function updatePrice(symbol, price) {
-  if (!window._livePrices) window._livePrices = {};
-  window._livePrices[symbol] = price;
+  const parsed = Number(price);
+  if (!Number.isFinite(parsed) || parsed <= 0) return;
+  dashboardState.livePrices[symbol] = parsed;
+  renderPrices(symbol);
+  renderPositions();
+  refreshDashboardMetrics();
+  appendEquity(getPortfolioEquity());
+}
+
+function refreshDashboardMetrics() {
+  const stats = dashboardState.stats || {};
+  const initialCapital = parseFloat(document.getElementById('cfg-capital')?.value) || 10000;
+  const realizedPnl = Number(stats.totalPnl || 0);
+  const unrealizedPnl = Object.values(dashboardState.positions).reduce((sum, p) => {
+    const cur = Number(dashboardState.livePrices[p.symbol] || p.entryPrice);
+    return sum + (p.side === 'LONG'
+      ? (cur - p.entryPrice) * p.qty
+      : (p.entryPrice - cur) * p.qty);
+  }, 0);
+  const portfolioEquity = +(Number(stats.capital || initialCapital) + unrealizedPnl).toFixed(2);
+  const totalPnlLive = +(realizedPnl + unrealizedPnl).toFixed(2);
+  const totalReturn = ((portfolioEquity - initialCapital) / initialCapital) * 100;
+  const openCount = Object.keys(dashboardState.positions).length;
+  const totalTrades = Math.max(Number(stats.trades || 0), allTrades.length) + openCount;
+
+  setText('d-capital', '$' + portfolioEquity.toLocaleString(undefined, { maximumFractionDigits: 2 }));
+  setText('d-pnl', fmtPnl(totalPnlLive), totalPnlLive >= 0);
+  setText('d-return', (totalReturn >= 0 ? '+' : '') + totalReturn.toFixed(2) + '%', totalReturn >= 0);
+  setText('d-dd', '-' + Number(stats.drawdown || 0).toFixed(2) + '%', false);
+  setText('d-wr', (stats.winRate || 0) + '%', (stats.winRate || 0) > 50);
+  setText('d-pf', stats.profitFactor || 0, (stats.profitFactor || 0) > 1);
+  setText('d-pos', openCount);
+  setText('d-trades', totalTrades);
+}
+
+function getPortfolioEquity(stats = null) {
+  const baseCapital = Number(stats?.capital || parseFloat(document.getElementById('cfg-capital')?.value) || 10000);
+  const unrealized = Object.values(dashboardState.positions).reduce((sum, p) => {
+    const cur = Number(dashboardState.livePrices[p.symbol] || p.entryPrice);
+    const pnl = p.side === 'LONG'
+      ? (cur - p.entryPrice) * p.qty
+      : (p.entryPrice - cur) * p.qty;
+    return sum + pnl;
+  }, 0);
+  return +(baseCapital + unrealized).toFixed(2);
+}
+
+function renderPrices(highlightSymbol) {
   const row = document.getElementById('prices-row');
   if (!row) return;
-  let el = document.getElementById('price-' + symbol);
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'price-' + symbol;
-    el.style.cssText = 'display:flex;flex-direction:column;gap:2px';
-    row.appendChild(el);
-  }
-  const prev = parseFloat(el.dataset.prev || price);
-  el.dataset.prev = price;
-  const color = price >= prev ? 'var(--green)' : 'var(--red)';
-  el.innerHTML = `<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">${symbol}</span>
-    <span style="font-family:var(--mono);font-size:14px;font-weight:500;color:${color}">${price.toLocaleString(undefined,{maximumFractionDigits:4})}</span>`;
-  renderPositions(); // update unrealised pnl
+  const symbols = getDisplaySymbols();
+  const existing = new Set(symbols);
+
+  symbols.forEach(symbol => {
+    let card = document.getElementById('price-' + symbol);
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'price-' + symbol;
+      card.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:52px';
+      card.innerHTML = `<span data-role="symbol" style="font-family:var(--mono);font-size:10px;color:var(--muted)">${symbol}</span>
+        <span data-role="value" style="font-family:var(--mono);font-size:14px;font-weight:500;color:var(--muted)">--</span>`;
+      row.appendChild(card);
+    }
+
+    row.appendChild(card);
+
+    const price = dashboardState.livePrices[symbol];
+    const valueEl = card.querySelector('[data-role="value"]');
+    const prev = Number(card.dataset.prev || price || 0);
+
+    if (price == null) {
+      valueEl.textContent = '--';
+      valueEl.style.color = 'var(--muted)';
+      return;
+    }
+
+    valueEl.textContent = Number(price).toLocaleString(undefined, { maximumFractionDigits: 4 });
+    valueEl.style.color = symbol === highlightSymbol
+      ? (price >= prev ? 'var(--green)' : 'var(--red)')
+      : 'var(--text)';
+    card.dataset.prev = String(price);
+  });
+
+  [...row.children].forEach(child => {
+    if (!existing.has(child.id.replace('price-', ''))) row.removeChild(child);
+  });
 }
 
 // ─── Equity chart ─────────────────────────────────────────────────────────────
@@ -574,33 +663,43 @@ function initDashEquity() {
 
 // ─── Log ─────────────────────────────────────────────────────────────────────
 function addLog(entry) {
+  dashboardState.log.unshift(entry);
+  dashboardState.log = dashboardState.log.slice(0, 80);
+  renderLogs();
+}
+
+function renderLogs() {
   const area = document.getElementById('log-area');
   if (!area) return;
-  const ts = new Date(entry.time).toTimeString().slice(0,8);
-  const div = document.createElement('div');
-  div.className = 'log-line';
-  div.innerHTML = `<span class="ts">${ts}</span><span class="${entry.level}">${escHtml(entry.msg)}</span>`;
-  area.insertBefore(div, area.firstChild);
-  while (area.children.length > 80) area.removeChild(area.lastChild);
+  area.innerHTML = dashboardState.log.map(entry => {
+    const ts = new Date(entry.time).toTimeString().slice(0,8);
+    return `<div class="log-line"><span class="ts">${ts}</span><span class="${entry.level}">${escHtml(entry.msg)}</span></div>`;
+  }).join('');
 }
 
 // ─── Signals ─────────────────────────────────────────────────────────────────
 function addSignal(sg) {
+  dashboardState.signals.unshift(sg);
+  dashboardState.signals = dashboardState.signals.slice(0, 100);
+  renderSignals();
+}
+
+function renderSignals() {
   const tbody = document.getElementById('signals-tbody');
   if (!tbody) return;
-  const ts = new Date(sg.time).toTimeString().slice(0,8);
-  const cls = sg.signal === 'LONG' ? 'sig-long' : sg.signal === 'SHORT' ? 'sig-short' : 'sig-none';
-  const row = document.createElement('tr');
-  row.innerHTML = `
-    <td class="mono" style="color:var(--muted)">${ts}</td>
-    <td class="mono">${sg.symbol}</td>
-    <td class="mono" style="color:var(--muted)">${sg.tf}m</td>
-    <td><span class="sig-badge ${cls}">${sg.signal}</span></td>
-    <td class="mono" style="color:${sg.confidence>70?'var(--green)':sg.confidence>55?'var(--amber)':'var(--muted)'}">${sg.confidence}%</td>
-    <td style="color:var(--muted);font-size:11px">${(sg.strategies||[]).join(', ')}</td>
-    <td style="color:var(--muted);font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(sg.reason||'')}</td>`;
-  tbody.insertBefore(row, tbody.firstChild);
-  while (tbody.children.length > 100) tbody.removeChild(tbody.lastChild);
+  tbody.innerHTML = dashboardState.signals.map(sg => {
+    const ts = new Date(sg.time).toTimeString().slice(0,8);
+    const cls = sg.signal === 'LONG' ? 'sig-long' : sg.signal === 'SHORT' ? 'sig-short' : 'sig-none';
+    return `<tr>
+      <td class="mono" style="color:var(--muted)">${ts}</td>
+      <td class="mono">${sg.symbol}</td>
+      <td class="mono" style="color:var(--muted)">${sg.tf}m</td>
+      <td><span class="sig-badge ${cls}">${sg.signal}</span></td>
+      <td class="mono" style="color:${sg.confidence>70?'var(--green)':sg.confidence>55?'var(--amber)':'var(--muted)'}">${sg.confidence}%</td>
+      <td style="color:var(--muted);font-size:11px">${(sg.strategies||[]).join(', ')}</td>
+      <td style="color:var(--muted);font-size:11px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(sg.reason||'')}</td>
+    </tr>`;
+  }).join('');
 }
 
 // ─── Trades ──────────────────────────────────────────────────────────────────
@@ -662,13 +761,27 @@ async function startTrader() {
     capital: parseFloat(document.getElementById('cfg-capital')?.value) || 10000,
     riskPerTrade: parseFloat(document.getElementById('cfg-risk')?.value) || 1.5,
     maxLeverage:  parseFloat(document.getElementById('cfg-lev')?.value)  || 5,
-    maxDrawdown:  parseFloat(document.getElementById('cfg-maxdd')?.value) || 15
+    maxDrawdown:  parseFloat(document.getElementById('cfg-maxdd')?.value) || 15,
+    maxPositions: parseInt(document.getElementById('cfg-maxpos')?.value, 10) || 4,
+    minConfidence: parseFloat(document.getElementById('cfg-minconf')?.value) || 55,
+    mode: (document.getElementById('cfg-mode')?.value || 'paper').toLowerCase(),
+    profitLockLevelsUsd: (document.getElementById('cfg-locklevels')?.value || '10,20,60,100')
+      .split(',')
+      .map(v => Number(v.trim()))
+      .filter(v => Number.isFinite(v) && v > 0),
+    trailingStopPct: parseFloat(document.getElementById('cfg-trailinggap')?.value) || 0.2
   };
+  if (!cfg.symbols.length) {
+    alert('Select at least one symbol');
+    document.getElementById('start-btn').disabled = false;
+    return;
+  }
   const r = await fetch('/api/trader/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cfg) }).then(r=>r.json());
   if (r.ok) {
     document.getElementById('start-btn').style.display = 'none';
     document.getElementById('stop-btn').style.display = '';
     document.getElementById('trader-status-pill').style.display = '';
+    document.getElementById('trader-status-txt').textContent = cfg.mode === 'live' ? 'testnet live trading' : 'paper trading';
     if (r.snapshot) applySnapshot(r.snapshot);
   } else {
     alert('Error: ' + r.error);
@@ -687,6 +800,14 @@ async function stopTrader() {
 // ─── Backtest ─────────────────────────────────────────────────────────────────
 function getActiveCoinsBt() {
   return [...document.querySelectorAll('#bt-coins .coin-chip.on')].map(el => el.textContent);
+}
+
+function getDisplaySymbols() {
+  const selected = getActiveCoinsBt();
+  const positionSymbols = Object.keys(dashboardState.positions);
+  const liveSymbols = Object.keys(dashboardState.livePrices);
+  const ordered = [...new Set([...selected, ...positionSymbols, ...liveSymbols])];
+  return ordered.length ? ordered : [...DEFAULT_SELECTED_SYMBOLS];
 }
 
 async function runBacktest() {
@@ -803,11 +924,37 @@ function setText(id, val, positive) {
   el.textContent = val;
   if (positive === true)  { el.className = 'value pos'; }
   else if (positive === false) { el.className = 'value neg'; }
+  else { el.className = 'value neu'; }
 }
 function fmtPnl(v) { return (v >= 0 ? '+' : '') + '$' + Math.abs(v).toFixed(2); }
+function fmtPct(v) { return (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
 function escHtml(s) { return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toggleChip(el) { el.classList.toggle('on'); }
+function toggleChip(el) { el.classList.toggle('on'); renderPrices(); }
 function destroyChart(id) { if(btCharts[id]){btCharts[id].destroy();delete btCharts[id];} }
+function renderCoinChips(symbols = DEFAULT_MARKET_SYMBOLS) {
+  const wrap = document.getElementById('bt-coins');
+  if (!wrap) return;
+  wrap.innerHTML = symbols.map(symbol => {
+    const active = DEFAULT_SELECTED_SYMBOLS.includes(symbol) ? ' on' : '';
+    return `<span class="coin-chip${active}" onclick="toggleChip(this)">${symbol}</span>`;
+  }).join('');
+}
+function syncSelectedSymbols(symbols = []) {
+  const selected = new Set(symbols);
+  document.querySelectorAll('#bt-coins .coin-chip').forEach(el => {
+    el.classList.toggle('on', selected.has(el.textContent));
+  });
+}
+async function initMarkets() {
+  renderCoinChips();
+  try {
+    const res = await fetch('/api/markets').then(r => r.json());
+    if (res.ok && Array.isArray(res.data?.symbols) && res.data.symbols.length) {
+      renderCoinChips(res.data.symbols);
+    }
+  } catch (_) {}
+  renderPrices();
+}
 function showOverlay(title, msg) {
   document.getElementById('overlay-title').textContent = title;
   document.getElementById('overlay-msg').textContent = msg;
@@ -818,6 +965,7 @@ function showOverlay(title, msg) {
 function hideOverlay() { document.getElementById('overlay').classList.remove('show'); }
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
+initMarkets();
 connectWS();
 initDashEquity();
 </script>

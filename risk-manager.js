@@ -194,6 +194,14 @@ class RiskManager {
     this.openPositions.set(symbol, { ...position, openTime: Date.now() });
   }
 
+  updateOpenPosition(symbol, updates = {}) {
+    const pos = this.openPositions.get(symbol);
+    if (!pos) return null;
+    const next = { ...pos, ...updates };
+    this.openPositions.set(symbol, next);
+    return next;
+  }
+
   closePosition(symbol, exitPrice, exitTime = Date.now()) {
     const pos = this.openPositions.get(symbol);
     if (!pos) return null;

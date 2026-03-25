@@ -14,6 +14,7 @@ const BASE_URL = ENDPOINTS[ENV].rest;
 const WS_URL   = ENDPOINTS[ENV].ws;
 const API_KEY    = process.env.BYBIT_API_KEY || '';
 const API_SECRET = process.env.BYBIT_API_SECRET || '';
+const HAS_CREDENTIALS = Boolean(API_KEY && API_SECRET);
 
 // ─── Signature ────────────────────────────────────────────────────────────────
 function sign(params, timestamp, recvWindow = 5000) {
@@ -214,7 +215,10 @@ function createTickerStream(symbols, onTick) {
   ws.on('message', raw => {
     try {
       const msg = JSON.parse(raw);
-      if (msg.topic && msg.data) onTick(msg.topic.replace('tickers.', ''), msg.data);
+      if (!msg.topic || !msg.data) return;
+      const symbol = msg.topic.replace('tickers.', '');
+      const data = Array.isArray(msg.data) ? msg.data[0] : msg.data;
+      if (data && data.lastPrice != null) onTick(symbol, data);
     } catch (_) {}
   });
   ws.on('error', err => console.error('[WS] error', err.message));
@@ -234,5 +238,5 @@ module.exports = {
   getKlines, getKlinesYear, getTicker, getOrderbook,
   getInstrumentInfo, getWalletBalance, getPositions,
   placeOrder, cancelOrder, setLeverage, createTickerStream,
-  intervalToMs, sleep, ENV
+  intervalToMs, sleep, ENV, HAS_CREDENTIALS
 };
